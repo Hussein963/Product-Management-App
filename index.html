@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Management App</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            color: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .app-container {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+        
+        .form-section {
+            background-color: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+        
+        .form-title {
+            margin-bottom: 20px;
+            color: #3b82f6;
+            font-size: 1.4rem;
+            border-bottom: 2px solid #f0f4f8;
+            padding-bottom: 10px;
+        }
+        
+        .product-form {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: flex-end;
+        }
+        
+        .form-group {
+            flex: 1;
+            min-width: 300px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+        }
+        
+        input[type="text"] {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+        
+        button {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary {
+            background-color: #3b82f6;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: #2563eb;
+            transform: translateY(-2px);
+        }
+        
+        .btn-edit {
+            background-color: #10b981;
+            color: white;
+        }
+        
+        .btn-edit:hover {
+            background-color: #059669;
+        }
+        
+        .btn-delete {
+            background-color: #ef4444;
+            color: white;
+        }
+        
+        .btn-delete:hover {
+            background-color: #dc2626;
+        }
+        
+        .table-section {
+            background-color: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+        
+        .table-title {
+            margin-bottom: 20px;
+            color: #3b82f6;
+            font-size: 1.4rem;
+            border-bottom: 2px solid #f0f4f8;
+            padding-bottom: 10px;
+        }
+
+table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        thead {
+            background-color: #f8fafc;
+        }
+        
+        th {
+            padding: 16px 12px;
+            text-align: left;
+            font-weight: 700;
+            color: #475569;
+            border-bottom: 2px solid #e2e8f0;
+        }
+        
+        td {
+            padding: 16px 12px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        
+        tbody tr:hover {
+            background-color: #f8fafc;
+        }
+        
+        .actions-cell {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .actions-cell button {
+            padding: 8px 16px;
+            font-size: 0.9rem;
+        }
+        
+        .empty-message {
+            text-align: center;
+            padding: 40px;
+            color: #94a3b8;
+            font-style: italic;
+        }
+        
+        .status-message {
+            padding: 12px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        .success {
+            background-color: #d1fae5;
+            color: #065f46;
+            border-left: 4px solid #10b981;
+            display: block;
+        }
+        
+        .error {
+            background-color: #fee2e2;
+            color: #991b1b;
+            border-left: 4px solid #ef4444;
+            display: block;
+        }
+        
+        .loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #e2e8f0;
+            border-top: 4px solid #3b82f6;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .edit-form {
+            display: none;
+            background-color: #f0f9ff;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            border-left: 4px solid #3b82f6;
+        }
+        
+        .edit-form.active {
+            display: block;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            color: #64748b;
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 768px) {
+            .product-form {
+                flex-direction: column;
+            }
+            
+            .form-group {
+                min-width: 100%;
+            }
+            
+            .actions-cell {
+                flex-direction: column;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Product Management App</h1>
+        <p class="subtitle">Manage your product inventory with ease</p>
+    </header>
+    
+    <div class="app-container">
+        <section class="form-section">
+            <h2 class="form-title">Add New Product</h2>
+            <div id="status-message" class="status-message"></div>
+            <form id="product-form" class="product-form">
+                <div class="form-group">
+                    <label for="product-name">Product Name</label>
+                    <input type="text" id="product-name" placeholder="Enter product name..." required>
+                </div>
+                <button type="submit" class="btn-primary">Add Product</button>
+            </form>
+        </section>
+        
+        <section class="edit-form" id="edit-form">
+            <h3>Edit Product</h3>
+            <form id="edit-product-form" class="product-form">
+
+<div class="form-group">
+                    <label for="edit-product-name">Product Name</label>
+                    <input type="text" id="edit-product-name" required>
+                    <input type="hidden" id="edit-product-id">
+                </div>
+                <button type="submit" class="btn-edit">Update Product</button>
+                <button type="button" id="cancel-edit" class="btn-delete">Cancel</button>
+            </form>
+        </section>
+        
+        <section class="table-section">
+            <h2 class="table-title">Product List</h2>
+            <div id="loading" class="loading">
+                <div class="spinner"></div>
+            </div>
+            <div id="products-table-container">
+                <table id="products-table">
+                    <thead>
+                        <tr>
+                            <th width="5%">ID</th>
+                            <th width="55%">Product Name</th>
+                            <th width="40%">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="products-table-body">
+                        <!-- Products will be loaded here dynamically -->
+                    </tbody>
+                </table>
+                <div id="empty-message" class="empty-message">
+                    No products found. Add your first product above.
+                </div>
+            </div>
+        </section>
+    </div>
+    
+    <footer>
+        <p>Product Management App &copy; 2023 | Connected to Supabase Database</p>
+    </footer>
+
+    <script>
+        // Supabase API connection
+        const { createClient } = supabase;
+        // REPLACE THESE WITH YOUR ACTUAL SUPABASE CREDENTIALS
+        const supabaseUrl = 'https://hgsounadgezxlltachmg.supabase.co'; // Your Supabase URL
+        const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imhnc291bmFkZ2V6eGxsdGFjaG1nIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjU4ODE0NzcsImV4cCI6MjA4MTQ1NzQ3N30.KVlXVJwXNM8oQxb3VFiDSlHdhx-4VNzPfzGS4DfWs80'; // Your Supabase anon/public key
+        const supabaseClient = createClient(supabaseUrl, supabaseKey);
+
+        // DOM elements
+        const productForm = document.getElementById('product-form');
+        const editProductForm = document.getElementById('edit-product-form');
+        const cancelEditBtn = document.getElementById('cancel-edit');
+        const editForm = document.getElementById('edit-form');
+        const productsTableBody = document.getElementById('products-table-body');
+        const emptyMessage = document.getElementById('empty-message');
+        const loadingElement = document.getElementById('loading');
+        const statusMessage = document.getElementById('status-message');
+        const productNameInput = document.getElementById('product-name');
+
+        // Show status message
+        function showStatus(message, type = 'success') {
+            if (statusMessage) {
+                statusMessage.textContent = message;
+                statusMessage.className = 'status-message ' + type;
+                
+                // Auto-hide after 5 seconds
+                setTimeout(() => {
+                    statusMessage.className = 'status-message';
+                }, 5000);
+            }
+        }
+
+        // Show loading state
+        function showLoading() {
+            if (loadingElement) {
+                loadingElement.style.display = 'flex';
+            }
+            if (productsTableBody) {
+                productsTableBody.innerHTML = '';
+            }
+            if (emptyMessage) {
+                emptyMessage.style.display = 'none';
+            }
+        }
+
+        // Hide loading state
+        function hideLoading() {
+            if (loadingElement) {
+                loadingElement.style.display = 'none';
+            }
+        }
+
+        // Fetch products from Supabase
+        async function fetchProducts() {
+            showLoading();
+            
+            try {
+                console.log('Fetching products from Supabase...');
+
+const { data, error } = await supabaseClient
+                    .from('products')
+                    .select('*')
+                    .order('id', { ascending: true });
+                
+                if (error) {
+                    throw error;
+                }
+                
+                console.log('Products received:', data);
+                renderProducts(data);
+                hideLoading();
+            } catch (error) {
+                console.error('Error fetching products:', error);
+                showStatus('Failed to load products: ' + error.message, 'error');
+                hideLoading();
+            }
+        }
+
+        // Render products in the table
+        function renderProducts(products) {
+            console.log('Rendering products:', products);
+            
+            if (!products || products.length === 0) {
+                if (productsTableBody) {
+                    productsTableBody.innerHTML = '';
+                }
+                if (emptyMessage) {
+                    emptyMessage.style.display = 'block';
+                }
+                return;
+            }
+            
+            if (emptyMessage) {
+                emptyMessage.style.display = 'none';
+            }
+            
+            const tableRows = products.map(product => {
+                // Use JSON.stringify to safely escape the string
+                const nameForJS = JSON.stringify(product.name);
+                
+                return '<tr id="product-row-' + product.id + '">' +
+                       '<td>' + product.id + '</td>' +
+                       '<td>' + product.name + '</td>' +
+                       '<td class="actions-cell">' +
+                       '<button class="btn-edit" onclick="openEditForm(' + product.id + ', ' + nameForJS + ')">Edit</button>' +
+                       '<button class="btn-delete" onclick="deleteProduct(' + product.id + ')">Delete</button>' +
+                       '</td></tr>';
+            }).join('');
+            
+            if (productsTableBody) {
+                productsTableBody.innerHTML = tableRows;
+            }
+        }
+
+        // Open edit form with product data
+        function openEditForm(id, name) {
+            const editProductId = document.getElementById('edit-product-id');
+            const editProductName = document.getElementById('edit-product-name');
+            
+            if (editProductId && editProductName && editForm) {
+                editProductId.value = id;
+                editProductName.value = name;
+                editForm.classList.add('active');
+                
+                // Scroll to edit form
+                editForm.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        // Update product
+        if (editProductForm) {
+            editProductForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                
+                const productId = document.getElementById('edit-product-id').value;
+                const productName = document.getElementById('edit-product-name').value.trim();
+                
+                if (!productName) {
+                    showStatus('Please enter a product name.', 'error');
+                    return;
+                }
+                
+                try {
+                    const { data, error } = await supabaseClient
+                        .from('products')
+                        .update({ name: productName })
+                        .eq('id', productId);
+                    
+                    if (error) {
+                        throw error;
+                    }
+                    
+                    showStatus('Product updated successfully!');
+                    closeEditForm();
+                    fetchProducts();
+                } catch (error) {
+                    console.error('Error updating product:', error);
+                    showStatus('Failed to update product: ' + error.message, 'error');
+                }
+            });
+        }
+
+// Delete product
+        async function deleteProduct(id) {
+            if (!confirm('Are you sure you want to delete this product?')) {
+                return;
+            }
+            
+            try {
+                const { data, error } = await supabaseClient
+                    .from('products')
+                    .delete()
+                    .eq('id', id);
+                
+                if (error) {
+                    throw error;
+                }
+                
+                showStatus('Product deleted successfully!');
+                fetchProducts();
+            } catch (error) {
+                console.error('Error deleting product:', error);
+                showStatus('Failed to delete product: ' + error.message, 'error');
+            }
+        }
+
+        // Close edit form
+        function closeEditForm() {
+            if (editForm) {
+                editForm.classList.remove('active');
+            }
+            const editProductName = document.getElementById('edit-product-name');
+            const editProductId = document.getElementById('edit-product-id');
+            if (editProductName) editProductName.value = '';
+            if (editProductId) editProductId.value = '';
+        }
+
+        // Cancel edit
+        if (cancelEditBtn) {
+            cancelEditBtn.addEventListener('click', closeEditForm);
+        }
+
+        // Add new product
+        if (productForm) {
+            productForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                
+                if (!productNameInput) return;
+                
+                const productName = productNameInput.value.trim();
+                
+                if (!productName) {
+                    showStatus('Please enter a product name.', 'error');
+                    return;
+                }
+                
+                try {
+                    const { data, error } = await supabaseClient
+                        .from('products')
+                        .insert([{ name: productName }]);
+                    
+                    if (error) {
+                        throw error;
+                    }
+                    
+                    showStatus('Product added successfully!');
+                    productNameInput.value = '';
+                    fetchProducts();
+                } catch (error) {
+                    console.error('Error adding product:', error);
+                    showStatus('Failed to add product: ' + error.message, 'error');
+                }
+            });
+        }
+
+        // Initialize the app
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('DOM loaded, initializing app...');
+            
+            // Check if Supabase credentials are set
+            if (supabaseUrl.includes('your-project') || supabaseKey === 'your-anon-key') {
+                showStatus('⚠️ Please update the Supabase URL and API key in the JavaScript code.', 'error');
+                console.error('Supabase credentials not set!');
+            }
+            
+            fetchProducts();
+        });
+    </script>
+</body>
+</html>
